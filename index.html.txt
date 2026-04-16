@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <title>Adobe Stock Metadata Generator</title>
+    <style>
+        body { font-family: sans-serif; background-color: #f4f7f6; padding: 20px; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h2 { color: #333; border-bottom: 2px solid #007bff; padding-bottom: 10px; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; }
+        input, textarea, select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        button { background: #007bff; color: white; padding: 12px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #0056b3; }
+        table { width: 100%; margin-top: 20px; border-collapse: collapse; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background-color: #f8f9fa; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Adobe Stock Metadata Generator</h2>
+    
+    <div class="input-group">
+        <label>Filename (e.g., travel_icon_01.jpg)</label>
+        <input type="text" id="filename" placeholder="Chobir file name likhun">
+    </div>
+
+    <div class="input-group">
+        <label>Title (Min 5 words)</label>
+        <input type="text" id="title" placeholder="Descriptive title likhun">
+    </div>
+
+    <div class="input-group">
+        <label>Keywords (Comma separated, Max 50)</label>
+        <textarea id="keywords" rows="3" placeholder="Keyword gulo comma diye likhun..."></textarea>
+    </div>
+
+    <div class="input-group">
+        <label>Category (Adobe Number Code)</label>
+        <select id="category">
+            <option value="1">Animals</option>
+            <option value="2">Buildings and Architecture</option>
+            <option value="3">Business</option>
+            <option value="4">Drinks</option>
+            <option value="5">The Environment</option>
+            </select>
+    </div>
+
+    <button onclick="addRow()">Add to List</button>
+    <button onclick="downloadCSV()" style="background: #28a745;">Download CSV</button>
+
+    <table id="metadataTable">
+        <thead>
+            <tr>
+                <th>Filename</th>
+                <th>Title</th>
+                <th>Keywords</th>
+                <th>Category</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<script>
+    let metadataList = [];
+
+    function addRow() {
+        const filename = document.getElementById('filename').value;
+        const title = document.getElementById('title').value;
+        const keywords = document.getElementById('keywords').value;
+        const category = document.getElementById('category').value;
+
+        if(!filename || !title || !keywords) {
+            alert("Sob gulo field puron korun!");
+            return;
+        }
+
+        const entry = { filename, title, keywords, category };
+        metadataList.push(entry);
+
+        const tableBody = document.querySelector("#metadataTable tbody");
+        const row = `<tr>
+            <td>${filename}</td>
+            <td>${title}</td>
+            <td>${keywords}</td>
+            <td>${category}</td>
+        </tr>`;
+        tableBody.innerHTML += row;
+
+        // Reset inputs
+        document.getElementById('filename').value = '';
+        document.getElementById('title').value = '';
+        document.getElementById('keywords').value = '';
+    }
+
+    function downloadCSV() {
+        if(metadataList.length === 0) {
+            alert("Prothome list-e data add korun!");
+            return;
+        }
+
+        let csvContent = "Filename,Title,Keywords,Category\n";
+        
+        metadataList.forEach(item => {
+            csvContent += `"${item.filename}","${item.title}","${item.keywords}",${item.category}\n`;
+        });
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        link.setAttribute("download", "adobe_stock_metadata.csv");
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+</script>
+
+</body>
+</html>
